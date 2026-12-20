@@ -1,92 +1,141 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+} from 'react';
 import { api } from '../services/api';
+import { computeAdminKpis } from '../../shared/validation';
 
 const HospitalContext = createContext(null);
 
 export function HospitalProvider({ children }) {
+  const [authUser, setAuthUser] = useState(
+    () => api.getStoredSession()?.user || null
+  );
   const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [currentRole, setCurrentRole] = useState('admin'); // 'admin' | 'doctor' | 'patient'
-  const [currentUserId, setCurrentUserId] = useState('doc-1');
+  const [loading, setLoading] = useState(
+    () => Boolean(api.getStoredSession()?.user)
+  );
   const [theme, setTheme] = useState(() => {
     return localStorage.getItem('pulsecare_theme') || 'dark';
   });
   const [toasts, setToasts] = useState([]);
 
-  // Toast helper
   const addToast = useCallback((message, type = 'info') => {
     const id = Date.now() + Math.random();
-    setToasts(prev => [...prev, { id, message, type }]);
+    setToasts((prev) => [...prev, { id, message, type }]);
     setTimeout(() => {
-      setToasts(prev => prev.filter(t => t.id !== id));
+      setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 4500);
   }, []);
 
   const removeToast = useCallback((id) => {
-    setToasts(prev => prev.filter(t => t.id !== id));
+    setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  // Fetch initial data
+  // Auto-logout on 401 responses
+  useEffect(() => {
+    api.setOnUnauthorized(() => {
+      setAuthUser(null);
+      setData(null);
+      setLoading(false);
+    });
+    return () => api.setOnUnauthorized(null);
+  }, []);
+
   const loadData = useCallback(async () => {
+    if (!authUser) {
+      setData(null);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const result = await api.getData();
       setData(result);
     } catch (err) {
       console.error('Error loading HMS data:', err);
-      addToast('Error loading records', 'error');
+      if (err?.status !== 401) {
+        addToast(err?.message || 'Error loading records', 'error');
+      }
     } finally {
       setLoading(false);
     }
-  }, [addToast]);
+  }, [authUser, addToast]);
 
   useEffect(() => {
     loadData();
   }, [loadData]);
 
-  // Handle theme changes
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('pulsecare_theme', theme);
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
-  // Determine current user object based on role & id
+  // Auth: Login & Logout
+  const login = async (email, password) => {
+    const { user } = await api.login(email, password);
+    setAuthUser(user);
+    addToast(`Signed in as ${user.name}`, 'success');
+    return user;
+  };
+
+  const logout = () => {
+    api.logout();
+    setAuthUser(null);
+    setData(null);
+    addToast('Logged out successfully', 'info');
+  };
+
+  const currentRole = authUser?.role || null;
+
+  // Resolve full active persona record for portals
   const getCurrentUser = () => {
-    if (!data) return null;
-    if (currentRole === 'admin') {
-      return { id: 'admin-1', name: 'Dr. Arvind Mehra', roleTitle: 'Hospital Administrator', email: 'admin@pulsecare.org' };
+    if (!authUser) return null;
+    if (!data) return authUser;
+    if (authUser.role === 'doctor') {
+      return (
+        data.doctors?.find((d) => d.id === authUser.linkedId) ||
+        data.doctors?.[0] ||
+        authUser
+      );
     }
-    if (currentRole === 'doctor') {
-      return data.doctors.find(d => d.id === currentUserId) || data.doctors[0];
+    if (authUser.role === 'patient') {
+      return (
+        data.patients?.find((p) => p.id === authUser.linkedId) ||
+        data.patients?.[0] ||
+        authUser
+      );
     }
-    if (currentRole === 'patient') {
-      return data.patients.find(p => p.id === currentUserId) || data.patients[0];
-    }
-    return null;
+    return authUser;
   };
 
-  // Switch role with proper default currentUserId
-  const switchRole = (role) => {
-    setCurrentRole(role);
-    if (role === 'doctor' && data?.doctors?.length) {
-      setCurrentUserId(data.doctors[0].id);
-    } else if (role === 'patient' && data?.patients?.length) {
-      setCurrentUserId(data.patients[0].id);
+  const refreshAuditIfAdmin = useCallback(async () => {
+    if (authUser?.role !== 'admin') return;
+    try {
+      const latest = await api.getData();
+      setData(latest);
+    } catch {
+      // ignore background refresh error
     }
-  };
+  }, [authUser?.role]);
 
   // Action: Book Appointment
   const bookAppointment = async (appointmentData) => {
     try {
       const newApt = await api.bookAppointment(appointmentData);
-      setData(prev => {
+      setData((prev) => {
         if (!prev) return prev;
-        const exists = prev.appointments.some(a => a.id === newApt.id);
-        const updatedApts = exists ? prev.appointments : [newApt, ...prev.appointments];
+        const exists = prev.appointments.some((a) => a.id === newApt.id);
+        const updatedApts = exists
+          ? prev.appointments
+          : [newApt, ...prev.appointments];
         return {
           ...prev,
           appointments: updatedApts,
@@ -96,37 +145,42 @@ export function HospitalProvider({ children }) {
               time: 'Just now',
               title: 'New Appointment Booked',
               desc: `${newApt.patientName} scheduled with ${newApt.doctorName}. Token: ${newApt.tokenNumber}`,
-              type: 'appointment'
+              type: 'appointment',
             },
-            ...prev.activities
-          ]
+            ...(prev.activities || []),
+          ],
         };
       });
-      addToast(`Appointment scheduled! Token: ${newApt.tokenNumber}`, 'success');
+      addToast(
+        `Appointment scheduled! Token: ${newApt.tokenNumber}`,
+        'success'
+      );
       return newApt;
     } catch (err) {
       console.error(err);
-      addToast('Failed to book appointment', 'error');
+      addToast(err?.message || 'Failed to book appointment', 'error');
       throw err;
     }
   };
 
-  // Action: Update Appointment Status
+  // Action: Update Appointment Status (Check-In / Cancel)
   const updateAppointmentStatus = async (id, status) => {
     try {
       const updated = await api.updateAppointmentStatus(id, status);
-      setData(prev => {
+      setData((prev) => {
         if (!prev) return prev;
         return {
           ...prev,
-          appointments: prev.appointments.map(a => a.id === id ? { ...a, status } : a)
+          appointments: prev.appointments.map((a) =>
+            a.id === id ? updated : a
+          ),
         };
       });
-      addToast(`Appointment marked as ${status}`, 'success');
+      addToast(`Appointment marked as ${updated.status}`, 'success');
       return updated;
     } catch (err) {
       console.error(err);
-      addToast('Failed to update appointment', 'error');
+      addToast(err?.message || 'Failed to update appointment', 'error');
       throw err;
     }
   };
@@ -135,66 +189,127 @@ export function HospitalProvider({ children }) {
   const savePrescription = async (prescriptionData) => {
     try {
       const newRx = await api.savePrescription(prescriptionData);
-      setData(prev => {
+      setData((prev) => {
         if (!prev) return prev;
-        const updatedApts = prescriptionData.appointmentId
-          ? prev.appointments.map(a => a.id === prescriptionData.appointmentId ? { ...a, status: 'Completed' } : a)
+        const nowIso = new Date().toISOString();
+        const updatedApts = newRx.appointmentId
+          ? prev.appointments.map((a) =>
+              a.id === newRx.appointmentId
+                ? { ...a, status: 'Completed', completedAt: nowIso }
+                : a
+            )
           : prev.appointments;
         return {
           ...prev,
-          prescriptions: [newRx, ...prev.prescriptions],
+          prescriptions: [newRx, ...(prev.prescriptions || [])],
           appointments: updatedApts,
-          activities: [
-            {
-              id: `act-${Date.now()}`,
-              time: 'Just now',
-              title: 'Prescription Issued',
-              desc: `${newRx.doctorName} generated Rx for ${newRx.patientName}.`,
-              type: 'prescription'
-            },
-            ...prev.activities
-          ]
         };
       });
-      addToast(`Prescription saved and sent to patient records!`, 'success');
+      if (newRx.allergyWarnings?.length > 0) {
+        addToast(
+          'Prescription issued with acknowledged allergy risk warning.',
+          'info'
+        );
+      } else {
+        addToast('Prescription saved and sent to patient records!', 'success');
+      }
       return newRx;
     } catch (err) {
       console.error(err);
-      addToast('Failed to save prescription', 'error');
+      addToast(err?.message || 'Failed to save prescription', 'error');
       throw err;
     }
   };
 
-  // Action: Add Doctor
+  // Action: Add & Update Doctor (Hospital Admin)
   const addDoctor = async (doctorData) => {
     try {
       const newDoc = await api.addDoctor(doctorData);
-      setData(prev => ({
-        ...prev,
-        doctors: [...prev.doctors, newDoc]
-      }));
-      addToast(`Dr. ${doctorData.name} successfully registered`, 'success');
+      setData((prev) =>
+        prev
+          ? {
+              ...prev,
+              doctors: [...prev.doctors, newDoc],
+            }
+          : prev
+      );
+      addToast(`${newDoc.name} successfully registered`, 'success');
+      await refreshAuditIfAdmin();
       return newDoc;
     } catch (err) {
       console.error(err);
-      addToast('Failed to add doctor', 'error');
+      addToast(err?.message || 'Failed to add doctor', 'error');
       throw err;
     }
   };
 
-  // Action: Register Patient
+  const updateDoctor = async (doctorId, doctorData) => {
+    try {
+      const updatedDoc = await api.updateDoctor(doctorId, doctorData);
+      setData((prev) =>
+        prev
+          ? {
+              ...prev,
+              doctors: prev.doctors.map((d) =>
+                d.id === doctorId ? updatedDoc : d
+              ),
+            }
+          : prev
+      );
+      addToast(`${updatedDoc.name} updated successfully`, 'success');
+      await refreshAuditIfAdmin();
+      return updatedDoc;
+    } catch (err) {
+      console.error(err);
+      addToast(err?.message || 'Failed to update doctor', 'error');
+      throw err;
+    }
+  };
+
+  // Action: Create & Update User (Hospital Admin)
+  const createUser = async (userData) => {
+    try {
+      const newUser = await api.createUser(userData);
+      addToast(`User account created for ${newUser.name}`, 'success');
+      await refreshAuditIfAdmin();
+      return newUser;
+    } catch (err) {
+      console.error(err);
+      addToast(err?.message || 'Failed to create user', 'error');
+      throw err;
+    }
+  };
+
+  const updateUser = async (userId, userData) => {
+    try {
+      const updated = await api.updateUser(userId, userData);
+      addToast(`User account updated for ${updated.name}`, 'success');
+      await refreshAuditIfAdmin();
+      return updated;
+    } catch (err) {
+      console.error(err);
+      addToast(err?.message || 'Failed to update user', 'error');
+      throw err;
+    }
+  };
+
+  // Action: Register Patient (Receptionist)
   const registerPatient = async (patientData) => {
     try {
       const newPat = await api.registerPatient(patientData);
-      setData(prev => ({
-        ...prev,
-        patients: [newPat, ...prev.patients]
-      }));
-      addToast(`Patient ${patientData.name} registered successfully!`, 'success');
+      setData((prev) =>
+        prev
+          ? {
+              ...prev,
+              patients: [newPat, ...prev.patients],
+            }
+          : prev
+      );
+      addToast(`Patient ${newPat.name} registered successfully!`, 'success');
       return newPat;
     } catch (err) {
       console.error(err);
-      addToast('Failed to register patient', 'error');
+      addToast(err?.message || 'Failed to register patient', 'error');
       throw err;
     }
   };
@@ -203,48 +318,95 @@ export function HospitalProvider({ children }) {
   const updateBedStatus = async (bedId, params) => {
     try {
       const updatedBed = await api.updateBedStatus(bedId, params);
-      setData(prev => {
+      setData((prev) => {
         if (!prev) return prev;
-        const newBeds = prev.beds.map(b => b.id === bedId ? updatedBed : b);
+        const newBeds = prev.beds.map((b) =>
+          b.id === bedId ? updatedBed : b
+        );
         let newPatients = [...prev.patients];
-        if (params.status === 'Occupied' && params.patientId) {
-          newPatients = newPatients.map(p => p.id === params.patientId ? { ...p, admitted: true, admittedWard: updatedBed.bedNumber } : p);
-        } else if (params.status === 'Available') {
-          newPatients = newPatients.map(p => p.admittedWard === updatedBed.bedNumber ? { ...p, admitted: false, admittedWard: null } : p);
+        if (updatedBed.status === 'Occupied' && updatedBed.patientId) {
+          newPatients = newPatients.map((p) =>
+            p.id === updatedBed.patientId
+              ? { ...p, admitted: true, admittedWard: updatedBed.bedNumber }
+              : p
+          );
+        } else {
+          newPatients = newPatients.map((p) =>
+            p.admittedWard === updatedBed.bedNumber
+              ? { ...p, admitted: false, admittedWard: null }
+              : p
+          );
         }
-        return {
+        const nextState = {
           ...prev,
           beds: newBeds,
-          patients: newPatients
+          patients: newPatients,
         };
+        if (authUser?.role === 'admin') {
+          nextState.kpis = computeAdminKpis(nextState);
+        }
+        return nextState;
       });
-      addToast(`Bed ${updatedBed.bedNumber} updated to ${params.status}`, 'success');
+      addToast(
+        `Bed ${updatedBed.bedNumber} updated to ${updatedBed.status}`,
+        'success'
+      );
+      await refreshAuditIfAdmin();
       return updatedBed;
     } catch (err) {
       console.error(err);
-      addToast('Failed to update bed status', 'error');
+      addToast(err?.message || 'Failed to update bed status', 'error');
       throw err;
     }
   };
 
-  // Action: Pay Bill
+  // Action: Create & Pay Bill
+  const createBill = async (billData) => {
+    try {
+      const newBill = await api.createBill(billData);
+      setData((prev) =>
+        prev
+          ? {
+              ...prev,
+              bills: [newBill, ...(prev.bills || [])],
+            }
+          : prev
+      );
+      addToast(`Invoice ${newBill.invoiceNo} generated!`, 'success');
+      return newBill;
+    } catch (err) {
+      console.error(err);
+      addToast(err?.message || 'Failed to generate invoice', 'error');
+      throw err;
+    }
+  };
+
   const payBill = async (billId, paymentMethod) => {
     try {
       const updatedBill = await api.payBill(billId, paymentMethod);
-      setData(prev => ({
-        ...prev,
-        bills: prev.bills.map(b => b.id === billId ? updatedBill : b)
-      }));
-      addToast(`Payment received for invoice ${updatedBill.invoiceNo}!`, 'success');
+      setData((prev) =>
+        prev
+          ? {
+              ...prev,
+              bills: prev.bills.map((b) =>
+                b.id === billId ? updatedBill : b
+              ),
+            }
+          : prev
+      );
+      addToast(
+        `Payment received for invoice ${updatedBill.invoiceNo}!`,
+        'success'
+      );
       return updatedBill;
     } catch (err) {
       console.error(err);
-      addToast('Failed to process payment', 'error');
+      addToast(err?.message || 'Failed to process payment', 'error');
       throw err;
     }
   };
 
-  // Action: Reset Data
+  // Action: Reset Data (Hospital Admin)
   const resetData = async () => {
     try {
       const freshData = await api.resetData();
@@ -252,20 +414,20 @@ export function HospitalProvider({ children }) {
       addToast('All demo records reset to default hospital state', 'info');
     } catch (err) {
       console.error(err);
-      addToast('Failed to reset data', 'error');
+      addToast(err?.message || 'Failed to reset data', 'error');
     }
   };
 
   const currentUser = getCurrentUser();
 
   const value = {
+    authUser,
+    login,
+    logout,
     data,
     loading,
     currentRole,
-    switchRole,
     currentUser,
-    currentUserId,
-    setCurrentUserId,
     theme,
     toggleTheme,
     toasts,
@@ -275,11 +437,15 @@ export function HospitalProvider({ children }) {
     updateAppointmentStatus,
     savePrescription,
     addDoctor,
+    updateDoctor,
+    createUser,
+    updateUser,
     registerPatient,
     updateBedStatus,
+    createBill,
     payBill,
     resetData,
-    refreshData: loadData
+    refreshData: loadData,
   };
 
   return (

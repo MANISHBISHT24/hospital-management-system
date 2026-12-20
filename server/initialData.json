@@ -23,7 +23,12 @@
       "avatar": "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=400",
       "rating": 4.9,
       "patientsTreated": 1420,
-      "availableDays": ["Monday", "Wednesday", "Friday", "Saturday"],
+      "availableDays": [
+        "Monday",
+        "Wednesday",
+        "Friday",
+        "Saturday"
+      ],
       "timing": "09:00 AM - 02:00 PM",
       "status": "Available"
     },
@@ -41,7 +46,11 @@
       "avatar": "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=400",
       "rating": 4.8,
       "patientsTreated": 2180,
-      "availableDays": ["Tuesday", "Thursday", "Saturday"],
+      "availableDays": [
+        "Tuesday",
+        "Thursday",
+        "Saturday"
+      ],
       "timing": "10:00 AM - 03:00 PM",
       "status": "Available"
     },
@@ -59,7 +68,12 @@
       "avatar": "https://images.unsplash.com/photo-1594824813589-3d02f5a5dc3d?auto=format&fit=crop&q=80&w=400",
       "rating": 4.95,
       "patientsTreated": 1850,
-      "availableDays": ["Monday", "Tuesday", "Thursday", "Friday"],
+      "availableDays": [
+        "Monday",
+        "Tuesday",
+        "Thursday",
+        "Friday"
+      ],
       "timing": "08:30 AM - 01:30 PM",
       "status": "In Consultation"
     },
@@ -77,7 +91,12 @@
       "avatar": "https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&q=80&w=400",
       "rating": 4.75,
       "patientsTreated": 1130,
-      "availableDays": ["Wednesday", "Thursday", "Friday", "Sunday"],
+      "availableDays": [
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Sunday"
+      ],
       "timing": "11:00 AM - 04:00 PM",
       "status": "On Round"
     }
@@ -93,7 +112,10 @@
       "email": "rahul.mehta@example.com",
       "address": "B-12, Green Park Extension, New Delhi",
       "emergencyContact": "Kavita Mehta (Spouse) - +91 99112 23345",
-      "allergies": ["Penicillin", "Sulfa drugs"],
+      "allergies": [
+        "Penicillin",
+        "Sulfa drugs"
+      ],
       "vitals": {
         "bp": "120/80 mmHg",
         "heartRate": "74 bpm",
@@ -116,7 +138,9 @@
       "email": "ananya.roy@example.com",
       "address": "402 Silver Crest Heights, Sector 15",
       "emergencyContact": "Subhash Roy (Father) - +91 98223 44557",
-      "allergies": ["None reported"],
+      "allergies": [
+        "None reported"
+      ],
       "vitals": {
         "bp": "116/78 mmHg",
         "heartRate": "68 bpm",
@@ -139,7 +163,9 @@
       "email": "vikram.singh@example.com",
       "address": "Flat 8B, Royal Residency, Metro Road",
       "emergencyContact": "Ritu Singh (Daughter) - +91 97334 55668",
-      "allergies": ["Aspirin"],
+      "allergies": [
+        "Aspirin"
+      ],
       "vitals": {
         "bp": "138/92 mmHg",
         "heartRate": "82 bpm",
@@ -162,7 +188,10 @@
       "email": "meera.patel@example.com",
       "address": "77 Sunrise Apartments, Civil Lines",
       "emergencyContact": "Harish Patel (Brother) - +91 96445 66779",
-      "allergies": ["Dust", "Seafood"],
+      "allergies": [
+        "Dust",
+        "Seafood"
+      ],
       "vitals": {
         "bp": "110/72 mmHg",
         "heartRate": "70 bpm",
@@ -185,7 +214,9 @@
       "email": "harpreet.k@example.com",
       "address": "129 Defence Colony, Block C",
       "emergencyContact": "Gurdeep Singh (Husband) - +91 95556 77890",
-      "allergies": ["Ibuprofen"],
+      "allergies": [
+        "Ibuprofen"
+      ],
       "vitals": {
         "bp": "128/84 mmHg",
         "heartRate": "76 bpm",
@@ -213,7 +244,9 @@
       "reason": "Routine hypertension checkup and ECG review",
       "tokenNumber": "CAR-04",
       "fee": 1200,
-      "createdAt": "2026-10-10T10:15:00Z"
+      "createdAt": "2026-10-10T10:15:00Z",
+      "checkedInAt": null,
+      "completedAt": null
     },
     {
       "id": "apt-102",
@@ -228,7 +261,9 @@
       "reason": "Right knee persistent pain post-jogging",
       "tokenNumber": "ORT-08",
       "fee": 1000,
-      "createdAt": "2026-10-09T14:30:00Z"
+      "createdAt": "2026-10-09T14:30:00Z",
+      "checkedInAt": null,
+      "completedAt": null
     },
     {
       "id": "apt-103",
@@ -239,11 +274,13 @@
       "department": "Cardiology",
       "date": "2026-10-11",
       "timeSlot": "10:00 AM",
-      "status": "In Consultation",
+      "status": "Checked-In",
       "reason": "Chest tightness and elevated blood pressure",
       "tokenNumber": "CAR-01",
       "fee": 1200,
-      "createdAt": "2026-10-11T08:00:00Z"
+      "createdAt": "2026-10-11T08:00:00Z",
+      "checkedInAt": "2026-10-11T09:55:00.000Z",
+      "completedAt": null
     },
     {
       "id": "apt-104",
@@ -258,7 +295,9 @@
       "reason": "Frequent migraine attacks with light sensitivity",
       "tokenNumber": "NEU-03",
       "fee": 1500,
-      "createdAt": "2026-10-08T11:20:00Z"
+      "createdAt": "2026-10-08T11:20:00Z",
+      "checkedInAt": "2026-10-11T12:20:00.000Z",
+      "completedAt": "2026-10-11T12:42:00.000Z"
     },
     {
       "id": "apt-105",
@@ -273,7 +312,9 @@
       "reason": "Lumbar spine disc checkup & MRI consultation",
       "tokenNumber": "ORT-02",
       "fee": 1000,
-      "createdAt": "2026-10-07T09:45:00Z"
+      "createdAt": "2026-10-07T09:45:00Z",
+      "checkedInAt": "2026-10-10T13:50:00.000Z",
+      "completedAt": "2026-10-10T14:08:00.000Z"
     }
   ],
   "prescriptions": [
@@ -309,7 +350,10 @@
           "instructions": "Gastric protection"
         }
       ],
-      "labTests": ["Brain MRI with Angiography", "Routine Serum Electrolytes"],
+      "labTests": [
+        "Brain MRI with Angiography",
+        "Routine Serum Electrolytes"
+      ],
       "advice": "Maintain hydration (minimum 3L water/day). Avoid sudden bright screen exposure without blue light filter. Maintain sleep log.",
       "followUpDate": "2026-10-25"
     },
@@ -338,7 +382,10 @@
           "instructions": "Take only if severe pain"
         }
       ],
-      "labTests": ["Spine Digital X-Ray AP/Lat", "Serum Vitamin D & B12"],
+      "labTests": [
+        "Spine Digital X-Ray AP/Lat",
+        "Serum Vitamin D & B12"
+      ],
       "advice": "Strictly avoid heavy weight lifting. Use ergonomic lumbar support chair. Start gentle physiotherapy exercises.",
       "followUpDate": "2026-10-24"
     }
@@ -473,16 +520,26 @@
       "patientName": "Meera Patel",
       "date": "2026-10-11",
       "items": [
-        { "name": "Dr. Amit Kapoor Consultation Fee", "amount": 1500 },
-        { "name": "Digital Neurological EEG Screening", "amount": 2800 },
-        { "name": "Pharmacy Medicines (Rx-201)", "amount": 640 }
+        {
+          "name": "Dr. Amit Kapoor Consultation Fee",
+          "amount": 1500
+        },
+        {
+          "name": "Digital Neurological EEG Screening",
+          "amount": 2800
+        },
+        {
+          "name": "Pharmacy Medicines (Rx-201)",
+          "amount": 640
+        }
       ],
       "subtotal": 4940,
       "tax": 247,
       "total": 5187,
       "status": "Paid",
-      "paymentMethod": "UPI / Card",
-      "paidAt": "2026-10-11T13:10:00Z"
+      "paymentMethod": "UPI / QR Code",
+      "paidAt": "2026-10-11T13:10:00.000Z",
+      "generatedAt": "2026-10-11T12:45:00.000Z"
     },
     {
       "id": "inv-302",
@@ -491,17 +548,30 @@
       "patientName": "Vikram Singh",
       "date": "2026-10-11",
       "items": [
-        { "name": "ICU Room Charge (2 Days @ 6500)", "amount": 13000 },
-        { "name": "Senior Cardiologist Consultation & Rounds", "amount": 3500 },
-        { "name": "Continuous Cardiac Monitoring & Oxygen", "amount": 4200 },
-        { "name": "Emergency Diagnostics & Blood Panel", "amount": 2900 }
+        {
+          "name": "ICU Room Charge (2 Days @ 6500)",
+          "amount": 13000
+        },
+        {
+          "name": "Senior Cardiologist Consultation & Rounds",
+          "amount": 3500
+        },
+        {
+          "name": "Continuous Cardiac Monitoring & Oxygen",
+          "amount": 4200
+        },
+        {
+          "name": "Emergency Diagnostics & Blood Panel",
+          "amount": 2900
+        }
       ],
       "subtotal": 23600,
       "tax": 1180,
       "total": 24780,
       "status": "Pending",
-      "paymentMethod": "TPA / Cash Pending",
-      "paidAt": null
+      "paymentMethod": null,
+      "paidAt": null,
+      "generatedAt": "2026-10-11T15:00:00.000Z"
     },
     {
       "id": "inv-303",
@@ -510,15 +580,22 @@
       "patientName": "Rahul Mehta",
       "date": "2026-10-10",
       "items": [
-        { "name": "Dr. Priya Sharma Cardiology Review", "amount": 1200 },
-        { "name": "12-Lead Digital ECG", "amount": 800 }
+        {
+          "name": "Dr. Priya Sharma Cardiology Review",
+          "amount": 1200
+        },
+        {
+          "name": "12-Lead Digital ECG",
+          "amount": 800
+        }
       ],
       "subtotal": 2000,
       "tax": 100,
       "total": 2100,
       "status": "Paid",
-      "paymentMethod": "Google Pay",
-      "paidAt": "2026-10-10T11:45:00Z"
+      "paymentMethod": "UPI / QR Code",
+      "paidAt": "2026-10-10T11:45:00.000Z",
+      "generatedAt": "2026-10-10T11:10:00.000Z"
     }
   ],
   "activities": [
@@ -549,6 +626,134 @@
       "title": "Invoice Generated",
       "desc": "Bill #INV-2026-0891 generated and settled via UPI for Meera Patel.",
       "type": "billing"
+    }
+  ],
+  "users": [
+    {
+      "id": "usr-admin-1",
+      "name": "Dr. Arvind Mehra",
+      "email": "admin@pulsecare.org",
+      "passwordHash": "$2b$10$OOCV4469lLUjII4.r0ozwe8YMtWz8zQO2V1YoVoB1vjntMTkDlVbC",
+      "role": "admin",
+      "linkedId": null
+    },
+    {
+      "id": "usr-rec-1",
+      "name": "Neha Kulkarni",
+      "email": "reception@pulsecare.org",
+      "passwordHash": "$2b$10$zJkgOOXC2JuwjaJQXT7MbeXWOvd/p/HKUIFmAXXprdtFZxZKTy5h2",
+      "role": "receptionist",
+      "linkedId": null
+    },
+    {
+      "id": "usr-doc-1",
+      "name": "Dr. Priya Sharma",
+      "email": "dr.priya@pulsecare.org",
+      "passwordHash": "$2b$10$8wbxSLdX9IK2OkbSikGmpegwnt.R21GQM5bAn8W3Bxg253MjFyIu.",
+      "role": "doctor",
+      "linkedId": "doc-1",
+      "doctorId": "doc-1"
+    },
+    {
+      "id": "usr-doc-2",
+      "name": "Dr. Rajesh Verma",
+      "email": "dr.rajesh@pulsecare.org",
+      "passwordHash": "$2b$10$8wbxSLdX9IK2OkbSikGmpegwnt.R21GQM5bAn8W3Bxg253MjFyIu.",
+      "role": "doctor",
+      "linkedId": "doc-2",
+      "doctorId": "doc-2"
+    },
+    {
+      "id": "usr-doc-3",
+      "name": "Dr. Sunita Menon",
+      "email": "dr.sunita@pulsecare.org",
+      "passwordHash": "$2b$10$8wbxSLdX9IK2OkbSikGmpegwnt.R21GQM5bAn8W3Bxg253MjFyIu.",
+      "role": "doctor",
+      "linkedId": "doc-3",
+      "doctorId": "doc-3"
+    },
+    {
+      "id": "usr-doc-4",
+      "name": "Dr. Amit Kapoor",
+      "email": "dr.amit@pulsecare.org",
+      "passwordHash": "$2b$10$8wbxSLdX9IK2OkbSikGmpegwnt.R21GQM5bAn8W3Bxg253MjFyIu.",
+      "role": "doctor",
+      "linkedId": "doc-4",
+      "doctorId": "doc-4"
+    },
+    {
+      "id": "usr-pat-1",
+      "name": "Rahul Mehta",
+      "email": "rahul.mehta@example.com",
+      "passwordHash": "$2b$10$qwulQ8Aid613Lh/lhQ2E/enF/Q1bUYy0UHFpDhgMUeDK/xOVZmeQy",
+      "role": "patient",
+      "linkedId": "pat-1",
+      "patientId": "pat-1"
+    },
+    {
+      "id": "usr-pat-2",
+      "name": "Ananya Roy",
+      "email": "ananya.roy@example.com",
+      "passwordHash": "$2b$10$qwulQ8Aid613Lh/lhQ2E/enF/Q1bUYy0UHFpDhgMUeDK/xOVZmeQy",
+      "role": "patient",
+      "linkedId": "pat-2",
+      "patientId": "pat-2"
+    },
+    {
+      "id": "usr-pat-3",
+      "name": "Vikram Singh",
+      "email": "vikram.singh@example.com",
+      "passwordHash": "$2b$10$qwulQ8Aid613Lh/lhQ2E/enF/Q1bUYy0UHFpDhgMUeDK/xOVZmeQy",
+      "role": "patient",
+      "linkedId": "pat-3",
+      "patientId": "pat-3"
+    },
+    {
+      "id": "usr-pat-4",
+      "name": "Meera Patel",
+      "email": "meera.patel@example.com",
+      "passwordHash": "$2b$10$qwulQ8Aid613Lh/lhQ2E/enF/Q1bUYy0UHFpDhgMUeDK/xOVZmeQy",
+      "role": "patient",
+      "linkedId": "pat-4",
+      "patientId": "pat-4"
+    },
+    {
+      "id": "usr-pat-5",
+      "name": "Harpreet Kaur",
+      "email": "harpreet.k@example.com",
+      "passwordHash": "$2b$10$qwulQ8Aid613Lh/lhQ2E/enF/Q1bUYy0UHFpDhgMUeDK/xOVZmeQy",
+      "role": "patient",
+      "linkedId": "pat-5",
+      "patientId": "pat-5"
+    }
+  ],
+  "auditLog": [
+    {
+      "id": "aud-1",
+      "time": "2026-10-11T13:10:00.000Z",
+      "userId": "usr-rec-1",
+      "role": "receptionist",
+      "action": "PAY_BILL",
+      "entity": "bill",
+      "entityId": "inv-301"
+    },
+    {
+      "id": "aud-2",
+      "time": "2026-10-11T12:42:00.000Z",
+      "userId": "usr-doc-4",
+      "role": "doctor",
+      "action": "CREATE_PRESCRIPTION",
+      "entity": "prescription",
+      "entityId": "rx-201"
+    },
+    {
+      "id": "aud-3",
+      "time": "2026-10-11T09:55:00.000Z",
+      "userId": "usr-rec-1",
+      "role": "receptionist",
+      "action": "CHECK_IN_APPOINTMENT",
+      "entity": "appointment",
+      "entityId": "apt-103"
     }
   ]
 }

@@ -10,6 +10,13 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:5000',
         changeOrigin: true,
+        configure: (proxy) => {
+          proxy.on('error', (_err, _req, res) => {
+            if (res && typeof res.destroy === 'function') {
+              res.destroy();
+            }
+          });
+        },
       },
     },
   },
